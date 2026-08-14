@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Med-x AI — Tibbiy tasvir tahlili terminali</title>
+<meta name="description" content="Ko'p-modelli sun'iy intellekt yordamida tibbiy tasvirlarni tahlil qilish terminali.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='2.5' fill='%230D9488'/%3E%3Cpath d='M11 11l18 18M29 11L11 29' stroke='%23ffffff' stroke-width='8' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='20' cy='20' r='2.3' fill='%230D9488'/%3E%3C/svg%3E">
+<!-- Shriftlar loyiha ichida — internet bo'lmasa ham ko'rinish o'zgarmaydi -->
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════ TOPBAR ═══════════════ -->
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <rect class="mk-plate" width="40" height="40" rx="2.5"/>
+      <path class="mk-x" d="M11 11l18 18M29 11L11 29"/>
+      <circle class="mk-dot" cx="20" cy="20" r="2.3"/>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-word">MED-X<span class="brand-ai">AI</span></span>
+      <span class="brand-sub" data-i18n="brand.sub">Tibbiy tasvir tahlili terminali</span>
+    </div>
+  </div>
+
+  <div class="topbar-meter">
+    <div class="meter-row">
+      <span class="meter-label" data-i18n="top.engine">Tahlil yadrosi</span>
+      <span class="meter-val"><b id="statModels">0</b>
+        <span class="meter-unit" data-i18n="top.models">faol model</span></span>
+    </div>
+    <div class="meter-track" id="meterTrack"></div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="conn" id="conn" data-state="pending">
+      <span class="led"></span>
+      <span class="conn-text" id="connText" data-i18n="conn.pending">Ulanmoqda</span>
+    </div>
+
+    <div class="seg" role="group" aria-label="Til / Language">
+      <button class="seg-btn is-on" data-lang="uz">UZ</button>
+      <button class="seg-btn" data-lang="ru">RU</button>
+      <button class="seg-btn" data-lang="en">EN</button>
+    </div>
+
+    <button class="icon-btn" id="themeBtn" title="Mavzu" aria-label="Theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="6.5" class="th-o"/>
+        <path d="M12 5.5A6.5 6.5 0 0 1 12 18.5z" class="th-f"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- ═══════════════ WORKSPACE ═══════════════ -->
+<main class="workspace">
+
+  <!-- ─────── LEFT RAIL: REGISTRY ─────── -->
+  <aside class="rail rail-l">
+    <div class="rail-head">
+      <h2 class="rail-title" data-i18n="registry.title">Registr</h2>
+      <span class="rail-note" id="registryNote">—</span>
+    </div>
+    <div class="rail-body">
+      <ol class="registry" id="registry"></ol>
+    </div>
+    <div class="rail-foot">
+      <span class="src-label" data-i18n="registry.source">Manba</span>
+      <code class="src-file">royxat.txt</code>
+    </div>
+  </aside>
+
+  <!-- ─────── CENTER: STAGE ─────── -->
+  <section class="stage">
+
+    <div class="stage-head">
+      <div class="stage-id">
+        <span class="stage-num" id="stageNum">—</span>
+        <div class="stage-names">
+          <h1 class="stage-title" id="stageTitle" data-i18n="stage.empty">Kasallik turini tanlang</h1>
+          <p class="stage-meta" id="stageMeta" data-i18n="stage.emptyMeta">Chap ustundan registr yozuvini belgilang</p>
+        </div>
+      </div>
+      <div class="stage-tags" id="stageTags"></div>
+    </div>
+
+    <div class="viewport-shell">
+      <div class="viewport" id="viewport">
+        <span class="tick tick-tl"></span><span class="tick tick-tr"></span>
+        <span class="tick tick-bl"></span><span class="tick tick-br"></span>
+
+        <!-- empty / idle -->
+        <div class="vp-empty" id="vpEmpty">
+          <svg class="reticle" viewBox="0 0 200 200" aria-hidden="true">
+            <circle cx="100" cy="100" r="58" class="r-ring"/>
+            <circle cx="100" cy="100" r="30" class="r-ring r-ring-2"/>
+            <path d="M100 22v34M100 144v34M22 100h34M144 100h34" class="r-cross"/>
+            <path d="M100 92v16M92 100h16" class="r-plus"/>
+          </svg>
+          <p class="vp-empty-title" data-i18n="vp.dropTitle">Tasvirni shu yerga tashlang</p>
+          <p class="vp-empty-sub" data-i18n="vp.dropSub">yoki fayl tanlang · Ctrl + V bilan qo'ying</p>
+          <button class="btn btn-ghost" id="pickBtn" data-i18n="vp.pick">Fayl tanlash</button>
+        </div>
+
+        <!-- locked (model unavailable) -->
+        <div class="vp-locked" id="vpLocked" hidden>
+          <div class="locked-mark">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="10.5" y="21.5" width="27" height="18" class="lk-body"/>
+              <path d="M16 21.5v-5a8 8 0 0 1 16 0v5" class="lk-shackle"/>
+            </svg>
+          </div>
+          <p class="vp-empty-title" data-i18n="vp.lockedTitle">Model ishlab chiqilmoqda</p>
+          <p class="vp-empty-sub" id="lockedSub"></p>
+        </div>
+
+        <!-- image / compare -->
+        <div class="vp-canvas" id="vpCanvas" hidden>
+          <div class="pan" id="pan">
+            <div class="compare" id="compare">
+              <img class="layer" id="imgResult" alt="">
+              <img class="layer layer-over" id="imgOriginal" alt="">
+            </div>
+          </div>
+          <div class="split-handle" id="splitHandle" hidden>
+            <span class="sh-line"></span>
+            <span class="sh-grip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8 6 12l4 4M14 8l4 4-4 4"/></svg>
+            </span>
+            <span class="sh-tag sh-tag-l" data-i18n="tool.original">Asl</span>
+            <span class="sh-tag sh-tag-r" data-i18n="tool.result">Natija</span>
+          </div>
+        </div>
+
+        <!-- scanning -->
+        <div class="vp-scan" id="vpScan" hidden>
+          <span class="scan-beam"></span>
+          <div class="scan-hud">
+            <span class="scan-label" data-i18n="vp.scanning">Tahlil qilinmoqda</span>
+            <span class="scan-timer" id="scanTimer">0.00s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- toolbar -->
+      <div class="toolbar">
+        <div class="tool-group" id="viewModes">
+          <button class="tool" data-view="original" data-i18n="tool.original">Asl</button>
+          <button class="tool is-on" data-view="result" data-i18n="tool.result">Natija</button>
+          <button class="tool" data-view="compare" data-i18n="tool.compare">Solishtirish</button>
+        </div>
+
+        <div class="tool-group">
+          <button class="tool tool-sq" id="zoomOut" title="−">−</button>
+          <span class="readout" id="zoomVal">100%</span>
+          <button class="tool tool-sq" id="zoomIn" title="+">+</button>
+          <button class="tool" id="fitBtn" data-i18n="tool.fit">Moslash</button>
+        </div>
+
+        <div class="tool-group tool-group-end">
+          <span class="readout readout-dim" id="dimRead">—</span>
+          <button class="tool" id="downloadBtn" disabled data-i18n="tool.save">Saqlash</button>
+          <button class="tool tool-sq" id="clearBtn" title="Tozalash" aria-label="Clear">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- samples -->
+      <div class="samples" id="samples" hidden>
+        <div class="samples-head">
+          <span class="micro" data-i18n="samples.title">Namuna tasvirlar</span>
+          <span class="micro micro-dim" id="samplesCount"></span>
+        </div>
+        <div class="samples-strip" id="samplesStrip"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────── RIGHT RAIL: DOSSIER ─────── -->
+  <aside class="rail rail-r">
+    <div class="rail-head">
+      <h2 class="rail-title" data-i18n="dossier.title">Model hujjati</h2>
+      <span class="rail-note" id="dossierState">—</span>
+    </div>
+
+    <div class="rail-body">
+      <dl class="spec" id="spec">
+        <div class="spec-row"><dt data-i18n="spec.file">Fayl</dt><dd id="spFile">—</dd></div>
+        <div class="spec-row"><dt data-i18n="spec.arch">Arxitektura</dt><dd id="spArch">—</dd></div>
+        <div class="spec-row"><dt data-i18n="spec.task">Vazifa</dt><dd id="spTask">—</dd></div>
+        <div class="spec-row"><dt data-i18n="spec.modality">Modallik</dt><dd id="spModality">—</dd></div>
+        <div class="spec-row"><dt data-i18n="spec.endpoint">Endpoint</dt><dd id="spEndpoint">—</dd></div>
+      </dl>
+
+      <section class="block" id="classBlock" hidden>
+        <h3 class="block-title" data-i18n="dossier.classes">Aniqlanadigan klasslar</h3>
+        <ul class="classes" id="classList"></ul>
+      </section>
+
+      <section class="block" id="confBlock">
+        <div class="block-title-row">
+          <h3 class="block-title" data-i18n="dossier.conf">Ishonch chegarasi</h3>
+          <output class="conf-val" id="confVal">0.25</output>
+        </div>
+        <input type="range" class="slider" id="confRange" min="0.05" max="0.9" step="0.05" value="0.25">
+        <div class="slider-scale"><span>0.05</span><span>0.50</span><span>0.90</span></div>
+        <p class="hint" id="confHint" data-i18n="dossier.confHint">Pastroq qiymat — ko'proq topilma, yuqoriroq — aniqroq topilma.</p>
+      </section>
+
+      <section class="block block-log">
+        <h3 class="block-title" data-i18n="dossier.log">Seans jurnali</h3>
+        <ol class="log" id="log"></ol>
+        <p class="log-empty" id="logEmpty" data-i18n="dossier.logEmpty">Hozircha tahlil o'tkazilmagan.</p>
+      </section>
+    </div>
+
+    <div class="rail-foot rail-foot-run">
+      <button class="btn btn-run" id="runBtn" disabled>
+        <span class="run-label" data-i18n="run.idle">Tahlilni boshlash</span>
+        <kbd class="run-key">↵</kbd>
+      </button>
+      <p class="disclaimer" data-i18n="run.disclaimer">Natija — klinik qarorga yordamchi ma'lumot, yakuniy tashxis emas.</p>
+    </div>
+  </aside>
+</main>
+
+<!-- ═══════════════ STATUSBAR ═══════════════ -->
+<footer class="statusbar">
+  <div class="sb-left">
+    <span class="kbd-hint"><kbd>1</kbd>…<kbd>9</kbd> <span data-i18n="kb.select">registr</span></span>
+    <span class="kbd-hint"><kbd>O</kbd> <span data-i18n="kb.toggle">asl / natija</span></span>
+    <span class="kbd-hint"><kbd>C</kbd> <span data-i18n="kb.compare">solishtirish</span></span>
+    <span class="kbd-hint"><kbd>↵</kbd> <span data-i18n="kb.run">tahlil</span></span>
+    <span class="kbd-hint"><kbd>Esc</kbd> <span data-i18n="kb.clear">tozalash</span></span>
+  </div>
+  <div class="sb-right">
+    <span class="sb-item"><span class="micro-dim" data-i18n="sb.api">API</span> <code id="sbApi">—</code></span>
+    <span class="sb-sep"></span>
+    <span class="sb-item"><span class="micro-dim" data-i18n="sb.latency">Javob</span> <code id="sbLatency">—</code></span>
+  </div>
+</footer>
+
+<input type="file" id="fileInput" accept="image/*" hidden>
+
+<div class="toast" id="toast" hidden><span class="toast-bar"></span><span id="toastText"></span></div>
+
+<script src="app.js"></script>
+</body>
+</html>

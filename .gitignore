@@ -1,0 +1,21 @@
+﻿# Model fayllari - repozitoriyga TUSHMASLIGI kerak
+models/
+*.pt
+*.pth
+*.onnx
+
+# Namuna tasvirlar va arxivlar
+test images/
+*.zip
+
+# Loglar va vaqtinchalik fayllar
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Lokal sozlamalar
+deploy/
+python-path.txt
+public-url.txt

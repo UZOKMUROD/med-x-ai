@@ -1,0 +1,12 @@
+192.168.10.132:6767/1
+
+1.zob --> mavjud emas
+2.jigar --> models/jigar.pt --> ishlatish qo'llanmasi ./qollanmalar/jigar.docx
+3.buyrak --> models/buyrak.pt --> ishlatish qollanmasi ./buyrak.txt
+4.ut qopi --> models/ut_qopi.pth --> ishlatish qo'llanmasi ./qollanmalar/ut qopi.md
+5.oshqozon --> mavjud emas
+6.bachadon --> mavjud emas
+7.miyyadagi o'sma --> models/tumor.pt --> ishlatish qo'llanmasi ./tumor.txt
+8.o'pka --> models/pnimaniya.pth --> ishlatish qo'llanmasi ./pnimaniya.docs
+9.teri kassaliklari --> models/teri.pt --> ishlash qo'llanmasi ./teri.txt
+10.kokrak saratoni --> models/kokrak_saratoni.pt --> ishlatish qo'llanmasi ./qollanmalar/kokrak_saratoni.txt
